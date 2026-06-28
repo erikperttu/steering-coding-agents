@@ -4,7 +4,7 @@ Both halves of the system filled in for a fictional bookmark API: the handoff do
 already-rotated set of archives, and the standing-rules contract with a real generated structure map. So you
 can see the whole thing in steady state.
 
-The layout mirrors a real project. The `AGENTS.md` contract and the `src/` stub tree sit at the example root,
+The layout mirrors a real project. The `AGENTS.md` contract and the `src/` source tree sit at the example root,
 because the contract is the file an agent auto-loads, and everything else lives under `docs/`, with rotated
 history and closed gaps in `docs/archive/`.
 
@@ -24,11 +24,12 @@ history and closed gaps in `docs/archive/`.
 | :-- | :-- |
 | `AGENTS.md` | The always-loaded contract for Marker: what it is, the hard constraints, the standard procedures. At the root, where an agent auto-loads it |
 | `docs/HARD_CONSTRAINTS.md` | The deep version of the contract's rule list: each rule plus the failure that birthed it. The incidents trace back to the closed gaps, so the same reasoning shows up twice |
-| `src/` | A tiny stub source tree (mostly Python, one TypeScript client) so the structure map has real code to generate from |
+| `src/` | A small but runnable bookmark API (mostly Python, one TypeScript client). It gives the structure map real code to generate from, and the test suite something real to exercise |
+| `tests/` | A real pytest suite over `src/` — bookmark CRUD, tag attach/detach idempotency, search-by-tag, and the route handlers. `python3 -m pytest tests/` is green |
 | `docs/PROJECT_STRUCTURE.md` | Real `gen_structure.py` output. Note `search.py` shows as `- (no description)`: its docstring is missing, which the map surfaces as a to-do |
 
 > Everything here is invented for Marker to show the texture of the system. None of it is scrubbed from a real
-> project; the gaps, sessions, rules, and stub code were authored fresh for this fiction.
+> project; the gaps, sessions, rules, and code were authored fresh for this fiction.
 
 ## The map is real generator output
 
@@ -41,6 +42,20 @@ python3 ../../scripts/gen_structure.py --root src --out docs/PROJECT_STRUCTURE.m
 That's the whole point of generating it: edit a module's docstring in `src/`, re-run, and the map tracks the
 code automatically. The one undescribed module (`src/search.py`) shows up as a blank in the map on purpose:
 a generated map turns "every module states its one job" from a rule you have to remember into a visible gap.
+
+## The src/ tree is a real, tested package
+
+`src/` isn't a stub: it's a small but working bookmark API, and `tests/` is a pytest suite that asserts real
+behavior — bookmark CRUD, the `(bookmark_id, tag_id)` uniqueness invariant from closed row C3 (a double-attach
+must not double-count the bookmark in tag filters), search-by-tag filtering, and the route handlers that wire
+requests to the bookmark and tag operations:
+
+```sh
+python3 -m pytest tests/
+```
+
+So the same code that feeds the structure map also runs green — the example is exercisable, not just
+scaffolding for the docs.
 
 ## The docs/archive/ dir is real rotation output
 
